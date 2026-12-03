@@ -44,6 +44,16 @@
     memoryPercent = 25;
   };
 
+  # Deploys only what's pushed to GitHub; ci2 inherits this via its import.
+  system.autoUpgrade = {
+    enable = true;
+    flake = "github:computerjoh/johnos#${hostname}";
+    dates = "03:00";
+    randomizedDelaySec = "30min";
+    persistent = true;
+    allowReboot = false;
+  };
+
   nix.settings.trusted-users = [username];
   nix.gc = {
     automatic = true;
