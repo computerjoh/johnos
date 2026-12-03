@@ -56,6 +56,14 @@
 
   zramSwap.enable = true;
 
+  # Every `nix develop` shell, and every Claude Code session run in one, gets
+  # a temp dir in /tmp, which sits on the root disk: 724 of them (41 GB, one
+  # 17 GB build copy) had piled up by 2026-12-03. The stock `q /tmp 10d` rule
+  # never cleared them, since it ages by atime too and anything that reads an
+  # old file keeps it. Age these by modification time only (tmpfiles.d(5),
+  # "age-by"): what a live shell is still writing stays.
+  systemd.tmpfiles.rules = ["e /tmp/nix-shell.* - - - mM:7d"];
+
   nix.gc = {
     automatic = true;
     dates = "daily";
