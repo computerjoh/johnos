@@ -1,6 +1,9 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  hostname,
+  ...
+}: {
   imports = [
-    ./hardware-configuration.nix
     ../../modules/boot.nix
     ../../modules/networking.nix
     ../../modules/localization.nix
@@ -8,21 +11,24 @@
     ../../modules/desktop.nix
     ../../modules/programs/steam.nix
     ../../modules/programs/gamemode.nix
+    ../../modules/programs/claude-desktop.nix
+    ../../modules/programs/cli-tools.nix
     ../../modules/services/pipewire.nix
     ../../modules/services/fstrim.nix
     ../../modules/services/music.nix
+    ../../modules/services/remote-desktop.nix
     ../../modules/hardware/mouse.nix
     ../../modules/hardware/keyboard.nix
   ];
 
   environment.systemPackages = with pkgs; [
-    solaar
     mumble
     signal-desktop
     prismlauncher
     r2modman
     streamrip
     claude-code
+    claude-swap
     obsidian
     ffmpeg
     zoom-us
@@ -35,19 +41,20 @@
     postgresql
     shellcheck
     ast-grep
+    proton-authenticator
   ];
 
-  # Nightly rebuild that bumps only the claude-code input; everything else
-  # stays at the revisions in flake.lock. `path:` because root reads John's
-  # repo, which git's ownership check would reject.
+  # Deploys only what's pushed to GitHub, with the newest claude-code.
   system.autoUpgrade = {
     enable = true;
-    flake = "path:/home/john/johnos#nixos";
-    flags = ["--update-input" "claude-code"];
+    flake = "github:computerjoh/johnos#${hostname}";
+    flags = ["--override-input" "claude-code" "github:sadjow/claude-code-nix"];
     dates = "04:00";
     randomizedDelaySec = "30min";
     persistent = true;
   };
+
+  zramSwap.enable = true;
 
   nix.gc = {
     automatic = true;
@@ -55,23 +62,19 @@
     options = "--delete-older-than 30d";
   };
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
-
   nixpkgs.config.allowUnfree = true;
 
-  programs.gamescope.enable = true;
-
-  programs.fish.enable = true;
-
-  programs.nix-ld.enable = true;
-  programs.nix-ld.libraries = with pkgs; [
-    stdenv.cc.cc.lib
-    zlib
-    openssl
-  ];
+  programs = {
+    gamescope.enable = true;
+    nix-ld = {
+      enable = true;
+      libraries = with pkgs; [
+        stdenv.cc.cc.lib
+        zlib
+        openssl
+      ];
+    };
+  };
 
   system.stateVersion = "24.11";
 }

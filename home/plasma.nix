@@ -34,10 +34,8 @@ in {
         priority = 5;
         runAlways = true;
       };
-      # plasma-manager's own wallpaper autostart script can fire before
-      # plasmashell has finished creating the desktop containments on a
-      # fresh boot, silently no-op'ing while still marking itself as
-      # applied. Re-apply after a short delay so it always sticks.
+      # plasma-manager's wallpaper script can run before plasmashell is ready
+      # on boot and silently no-op; re-apply after a delay.
       "fix-wallpaper-race" = {
         text = ''
           sleep 5
@@ -58,11 +56,9 @@ in {
       lookAndFeel = "org.kde.breezedark.desktop";
       theme = "breeze-dark";
       iconTheme = "Papirus";
-      wallpaper = wallpaper;
+      inherit wallpaper;
     };
-    # Baloo's file indexer crawled every node_modules/worktree and
-    # crash-looped (~20k core dumps an hour, each spawning a drkonqi
-    # processor). Nothing here relies on KDE file search.
+    # Baloo crash-looped indexing node_modules; KDE file search isn't used.
     configFile.baloofilerc."Basic Settings"."Indexing-Enabled" = false;
     kwin.effects = {
       minimization.animation = "off";

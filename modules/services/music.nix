@@ -1,8 +1,4 @@
 {
-  pkgs,
-  config,
-  ...
-}: {
   services.navidrome = {
     enable = true;
     openFirewall = true;

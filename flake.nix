@@ -14,13 +14,18 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Hourly-updated Claude Code builds, well ahead of nixpkgs.
+    # Tracks Claude Code releases faster than nixpkgs.
     claude-code.url = "github:sadjow/claude-code-nix";
 
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
+    };
+
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -41,43 +46,61 @@
     mkHost = {
       hostname,
       system ? "x86_64-linux",
-      # Headless hosts (the CI box) skip home-manager and the desktop home.
       home ? true,
     }:
       nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {inherit inputs username hostname;};
-        modules = [
-          ./hosts/${hostname}/configuration.nix
-          ./hosts/${hostname}/hardware-configuration.nix
-        ]
-        ++ nixpkgs.lib.optionals home [
-          home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "hm-backup";
-              extraSpecialArgs = {inherit inputs username;};
-              sharedModules = [
-                plasma-manager.homeModules.plasma-manager
+        modules =
+          [
+            ./hosts/${hostname}/configuration.nix
+            ./hosts/${hostname}/hardware-configuration.nix
+            ./modules/nix.nix
+            {
+              nixpkgs.overlays = [
+                nur.overlays.default
+                claude-code.overlays.default
+                self.overlays.default
               ];
-              users.${username} = import ./home.nix;
-            };
-
-            nixpkgs.overlays = [nur.overlays.default claude-code.overlays.default];
-          }
-        ];
+            }
+          ]
+          ++ nixpkgs.lib.optionals home [
+            home-manager.nixosModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                backupFileExtension = "hm-backup";
+                extraSpecialArgs = {inherit inputs username;};
+                sharedModules = [plasma-manager.homeModules.plasma-manager];
+                users.${username} = import ./home.nix;
+              };
+            }
+          ];
       };
   in {
-    nixosConfigurations.nixos = mkHost {hostname = "nixos";};
-    nixosConfigurations.ci = mkHost {
-      hostname = "ci";
-      home = false;
-    };
-    nixosConfigurations.ci2 = mkHost {
-      hostname = "ci2";
-      home = false;
+    overlays.default = import ./pkgs;
+
+    packages = forAllSystems (system: let
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+        overlays = [self.overlays.default];
+      };
+    in {
+      inherit (pkgs) claude-desktop claude-swap;
+    });
+
+    nixosConfigurations = {
+      nixos = mkHost {hostname = "nixos";};
+      ci = mkHost {
+        hostname = "ci";
+        home = false;
+      };
+      ci2 = mkHost {
+        hostname = "ci2";
+        home = false;
+      };
     };
 
     formatter = forAllSystems (system: (pkgsFor system).alejandra);
@@ -93,16 +116,24 @@
           nixd
           nix-tree
         ];
+        shellHook = ''
+          git config core.hooksPath .githooks
+        '';
       };
     });
 
     checks = forAllSystems (system: let
       pkgs = pkgsFor system;
+      lint = name: tools: cmd:
+        pkgs.runCommand name {nativeBuildInputs = tools;} ''
+          cd ${self}
+          ${cmd}
+          touch $out
+        '';
     in {
-      fmt = pkgs.runCommand "fmt-check" {nativeBuildInputs = [pkgs.alejandra];} ''
-        alejandra --check ${self}
-        touch $out
-      '';
+      fmt = lint "fmt-check" [pkgs.alejandra] "alejandra --check .";
+      statix = lint "statix-check" [pkgs.statix] "statix check .";
+      deadnix = lint "deadnix-check" [pkgs.deadnix] "deadnix --fail .";
     });
   };
 }

@@ -1,5 +1,3 @@
-# Headless CI box: campbuild's self-hosted GitHub Actions runners (Incus
-# containers made by campbuild's scripts/ci/runner.sh), reached over SSH.
 {
   pkgs,
   username,
@@ -33,26 +31,20 @@
     };
   };
 
-  # A CI box stays on: no sleep, and it comes back by itself after a power cut
-  # (set "restore on AC power loss" in the BIOS too).
+  # Also set "restore on AC power loss" in the BIOS.
   systemd.sleep.settings.Sleep = {
     AllowSuspend = "no";
     AllowHibernation = "no";
   };
 
-  # The runner containers' memory caps add up to more than the box's 32 GB,
-  # and it has no swap: if several jobs peak at once the host itself runs
-  # out, and the kernel can kill incusd or sshd rather than one job.
-  # Compressed swap in RAM absorbs those peaks.
+  # Runner memory caps exceed RAM and there's no disk swap; without this the
+  # OOM killer can take out incusd or sshd instead of a job.
   zramSwap = {
     enable = true;
     memoryPercent = 25;
   };
 
-  nix.settings = {
-    experimental-features = ["nix-command" "flakes"];
-    trusted-users = [username];
-  };
+  nix.settings.trusted-users = [username];
   nix.gc = {
     automatic = true;
     dates = "weekly";

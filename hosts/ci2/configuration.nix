@@ -1,15 +1,10 @@
-# Second headless CI box: the gaming PC (Ryzen 5 7600X, 32 GB), dual-booted
-# with Windows on one drive. Same setup as hosts/ci; it differs in Wi-Fi, in
-# where the bootloader lives, and in being offline while it runs Windows.
+# Gaming PC dual-booted with Windows; same CI setup as hosts/ci.
 {
   lib,
   pkgs,
   ...
 }: let
-  # Drain the runners, then boot Windows once (NixOS stays the default, so
-  # the next restart from Windows comes back here). Each runner is stopped as
-  # soon as it is idle, which takes it offline so the router sends no more
-  # jobs its way; a running job finishes first.
+  # Stops each runner once idle, then reboots into Windows:
   #   ssh john@ci2 sudo to-windows
   toWindows = pkgs.writeShellApplication {
     name = "to-windows";
@@ -36,15 +31,21 @@
 in {
   imports = [../ci/configuration.nix];
 
-  # Windows' EFI partition is 200 MB, too small for NixOS kernels. The menu
-  # goes there (/efi, Windows shows up in it automatically) and the kernels
-  # go on a 1 GB XBOOTLDR partition (/boot).
-  boot.loader.efi.efiSysMountPoint = "/efi";
-  boot.loader.systemd-boot.xbootldrMountPoint = "/boot";
-  boot.loader.systemd-boot.configurationLimit = 10;
+  boot.loader = {
+    # Windows' 200 MB ESP is too small for kernels: the menu lives there,
+    # kernels go on the XBOOTLDR partition.
+    efi.efiSysMountPoint = "/efi";
+    systemd-boot = {
+      xbootldrMountPoint = "/boot";
+      configurationLimit = 10;
+      # Default to Windows, so a reboot keeps the runners offline.
+      extraInstallCommands = ''
+        ${pkgs.gnused}/bin/sed -i 's/^default .*/default auto-windows/' /efi/loader/loader.conf
+      '';
+    };
+  };
 
-  # No Ethernet here. The Wi-Fi profile is on the machine
-  # (/etc/NetworkManager/system-connections), not in this public repo.
+  # Wi-Fi credentials live in /etc/NetworkManager/system-connections.
   networking.networkmanager = {
     enable = true;
     wifi.powersave = false;

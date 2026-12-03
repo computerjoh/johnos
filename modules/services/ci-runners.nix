@@ -1,6 +1,5 @@
-# Incus, for campbuild's self-hosted GitHub Actions runners: Ubuntu system
-# containers ci-box-1..7, each with its own Docker, made and registered by
-# campbuild's scripts/ci/runner.sh.
+# Incus host for campbuild's GitHub Actions runners; the containers are
+# created by campbuild's scripts/ci/runner.sh.
 {username, ...}: {
   virtualisation.incus = {
     enable = true;
@@ -42,10 +41,12 @@
     };
   };
 
-  # Incus on NixOS requires the nftables firewall backend.
-  networking.nftables.enable = true;
-  # Let the containers reach DHCP/DNS on the bridge.
-  networking.firewall.trustedInterfaces = ["incusbr0"];
+  networking = {
+    # Incus on NixOS requires nftables.
+    nftables.enable = true;
+    # Containers need DHCP/DNS from the bridge.
+    firewall.trustedInterfaces = ["incusbr0"];
+  };
 
   users.users.${username}.extraGroups = ["incus-admin"];
 }

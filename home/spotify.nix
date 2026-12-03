@@ -1,15 +1,9 @@
-{
-  config,
-  pkgs,
-  ...
-}: let
-  spotify-player-custom = pkgs.spotify-player.overrideAttrs (old: {
-    cargoFeatures = ["alsa-backend" "pixelate"];
-  });
-in {
+{pkgs, ...}: {
   programs.spotify-player = {
     enable = true;
-    package = spotify-player-custom;
+    package = (pkgs.spotify-player.override {withAudioBackend = "alsa";}).overrideAttrs (old: {
+      buildFeatures = old.buildFeatures ++ ["pixelate"];
+    });
 
     settings = {
       theme = "default";

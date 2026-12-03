@@ -1,9 +1,4 @@
 {
-  pkgs,
-  config,
-  xdg,
-  ...
-}: {
   programs.chromium = {
     enable = true;
     extensions = [
@@ -11,17 +6,14 @@
     ];
   };
 
-  # apps (signal, vesktop, claude) rewrite this file; always let HM win
+  # Signal, Vesktop and Claude rewrite this file; let home-manager win.
   xdg.configFile."mimeapps.list".force = true;
 
-  # set default browser
   xdg.mimeApps = {
     enable = true;
-
     associations.added = {
       "x-scheme-handler/claude-cli" = ["claude-code-url-handler.desktop"];
     };
-
     defaultApplications = {
       "text/html" = ["chromium.desktop"];
       "x-scheme-handler/http" = ["chromium.desktop"];

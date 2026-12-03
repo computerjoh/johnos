@@ -1,8 +1,4 @@
 {
-  pkgs,
-  config,
-  ...
-}: {
   imports = [
     ./home/fish.nix
     ./home/git.nix

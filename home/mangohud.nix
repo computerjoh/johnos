@@ -1,8 +1,4 @@
-{
-  pkgs,
-  config,
-  ...
-}: {
+{config, ...}: {
   programs.mangohud = {
     enable = true;
     enableSessionWide = true;

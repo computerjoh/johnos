@@ -11,6 +11,7 @@ Personal NixOS + home-manager configuration, managed as a single flake.
 - `modules/` — shared NixOS system modules (boot, networking, desktop, hardware,
   programs, services).
 - `home/` — home-manager modules, one per program, imported by `home.nix`.
+- `pkgs/` — local packages, exposed as `overlays.default` and `packages.<system>`.
 
 Adding a new machine: create `hosts/<name>/{configuration.nix,hardware-configuration.nix}`,
 then add `nixosConfigurations.<name> = mkHost { hostname = "<name>"; };` in `flake.nix`.
@@ -27,16 +28,19 @@ nixos-rebuild build --flake .#nixos
 # Format all Nix files
 nix fmt
 
-# Evaluate + build everything the flake exposes (what CI runs)
+# Evaluate every host and run the lint checks (alejandra, statix, deadnix)
 nix flake check --all-systems
 
 # Enter a shell with formatter/linters/nix LSP available
 nix develop
 ```
 
-## CI
+The dev shell points git at `.githooks/`, whose pre-commit hook runs `nix flake check`.
 
-- `check.yml` runs `nix flake check` on every push/PR — this evaluates and builds the
-  system, so a broken change or dependency bump fails here instead of on the real machine.
-- `update-flake.yml` bumps `flake.lock` daily and opens a PR (rather than pushing straight
-  to `main`), so `check.yml` verifies the bump before it merges.
+`nixos` upgrades itself nightly from `main` on GitHub (with the newest claude-code), so
+unpushed changes get rolled back at 04:00. The CI boxes are deployed from here:
+
+```sh
+nixos-rebuild switch --flake .#ci --target-host john@ci --sudo
+nixos-rebuild switch --flake .#ci2 --target-host john@ci2 --sudo
+```

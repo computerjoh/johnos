@@ -1,23 +1,10 @@
 {
-  pkgs,
-  config,
-  ...
-}: {
   programs.fish = {
     enable = true;
-    interactiveShellInit = ''
-      if test "$TERM" != "dumb"
-        ${pkgs.starship}/bin/starship init fish | source
-      end
+    functions.claude-update = ''
+      nix flake update claude-code --flake ~/johnos
+      and sudo nixos-rebuild switch --flake ~/johnos#nixos
     '';
-    # Bump Claude Code to the latest release and rebuild.
-    functions.claude-update = {
-      body = ''
-        nix flake update claude-code --flake ~/johnos
-        and sudo nixos-rebuild switch --flake ~/johnos#nixos
-      '';
-    };
-    # Start claude inside the repo's dev shell when there's a flake here.
     functions.claude = {
       wraps = "claude";
       body = ''

@@ -1,8 +1,4 @@
 {
-  pkgs,
-  config,
-  ...
-}: {
   programs.gamemode = {
     enable = true;
     settings.gpu = {
