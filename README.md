@@ -38,9 +38,10 @@ nix develop
 The dev shell points git at `.githooks/`, whose pre-commit hook runs `nix flake check`.
 
 `nixos` upgrades itself nightly from `main` on GitHub (with the newest claude-code), so
-unpushed changes get rolled back at 04:00. The CI boxes are deployed from here:
+unpushed changes get rolled back at 04:00. The CI boxes do the same at 03:00 (no
+reboot). To deploy one right away:
 
 ```sh
-nixos-rebuild switch --flake .#ci --target-host john@ci --sudo
-nixos-rebuild switch --flake .#ci2 --target-host john@ci2 --sudo
+nixos-rebuild switch --flake .#ci --target-host john@ci.local --sudo
+nixos-rebuild switch --flake .#ci2 --target-host john@ci2.local --sudo
 ```

@@ -13,6 +13,15 @@
 
   networking.hostName = hostname;
 
+  # Reachable as <hostname>.local for nixos-rebuild --target-host.
+  services.avahi = {
+    enable = true;
+    publish = {
+      enable = true;
+      addresses = true;
+    };
+  };
+
   users.users.${username} = {
     isNormalUser = true;
     extraGroups = ["wheel"];
