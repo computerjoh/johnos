@@ -20,7 +20,6 @@
     signal-desktop
     prismlauncher
     r2modman
-    streamrip
     claude-swap
     obsidian
     ffmpeg
