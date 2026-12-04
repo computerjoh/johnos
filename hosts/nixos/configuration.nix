@@ -12,6 +12,7 @@
     ../../modules/programs/steam.nix
     ../../modules/programs/gamemode.nix
     ../../modules/programs/claude-desktop.nix
+    ../../modules/programs/claude-code.nix
     ../../modules/programs/cli-tools.nix
     ../../modules/services/pipewire.nix
     ../../modules/services/fstrim.nix
@@ -27,7 +28,6 @@
     prismlauncher
     r2modman
     streamrip
-    claude-code
     claude-swap
     obsidian
     ffmpeg
