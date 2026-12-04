@@ -54,6 +54,8 @@
     persistent = true;
   };
 
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   zramSwap.enable = true;
 
   # Every `nix develop` shell, and every Claude Code session run in one, gets

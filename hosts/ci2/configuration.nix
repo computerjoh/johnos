@@ -31,13 +31,15 @@
 in {
   imports = [../ci/configuration.nix];
 
+  # Its USB controller's driver (xhci_pci_prom21) isn't in the LTS kernel.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   boot.loader = {
     # Windows' 200 MB ESP is too small for kernels: the menu lives there,
     # kernels go on the XBOOTLDR partition.
     efi.efiSysMountPoint = "/efi";
     systemd-boot = {
       xbootldrMountPoint = "/boot";
-      configurationLimit = 10;
       # Default to Windows, so a reboot keeps the runners offline.
       extraInstallCommands = ''
         ${pkgs.gnused}/bin/sed -i 's/^default .*/default auto-windows/' /efi/loader/loader.conf
@@ -51,6 +53,9 @@ in {
     wifi.powersave = false;
   };
   networking.useDHCP = lib.mkDefault false;
+
+  # Its default boot entry is Windows, so an unattended reboot takes it offline.
+  system.autoUpgrade.allowReboot = lib.mkForce false;
 
   environment.systemPackages = [toWindows];
 }

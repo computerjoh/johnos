@@ -1,7 +1,6 @@
 {
   services.navidrome = {
     enable = true;
-    openFirewall = true;
     user = "navidrome";
     group = "navidrome";
     settings = {
@@ -12,6 +11,9 @@
       EnableInsightsCollector = false;
     };
   };
+
+  # Like Sunshine and RDP, reachable only over the tailnet.
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [4533];
 
   users.groups.media = {};
   users.users.navidrome.extraGroups = ["media"];

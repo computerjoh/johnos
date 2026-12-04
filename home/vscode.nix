@@ -12,7 +12,7 @@
       userSettings = {
         "editor.formatOnSave" = true;
         "nix.enableLanguageServer" = true;
-        "nix.serverPath" = "nil";
+        "nix.serverPath" = "nixd";
         "editor.codeActionsOnSave" = {
           "source.fixAll.biome" = "explicit";
           "source.organizeImports.biome" = "explicit";
@@ -27,10 +27,7 @@
           "editor.defaultFormatter" = "biomejs.biome";
         };
         "nix.serverSettings" = {
-          "nil" = {
-            "diagnostics" = {
-              "ignored" = ["unused_binding" "unused_with"];
-            };
+          "nixd" = {
             "formatting" = {
               "command" = ["alejandra"];
             };
@@ -41,7 +38,7 @@
   };
 
   home.packages = with pkgs; [
-    nil
+    nixd
     alejandra
   ];
 }

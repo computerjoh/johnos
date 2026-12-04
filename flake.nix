@@ -15,7 +15,10 @@
     };
 
     # Tracks Claude Code releases faster than nixpkgs.
-    claude-code.url = "github:sadjow/claude-code-nix";
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
@@ -45,11 +48,9 @@
 
     mkHost = {
       hostname,
-      system ? "x86_64-linux",
       home ? true,
     }:
       nixpkgs.lib.nixosSystem {
-        inherit system;
         specialArgs = {inherit inputs username hostname;};
         modules =
           [

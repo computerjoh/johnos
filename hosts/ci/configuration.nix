@@ -60,7 +60,12 @@
     dates = "03:00";
     randomizedDelaySec = "30min";
     persistent = true;
-    allowReboot = false;
+    # Picks up new kernels; reboots only when the kernel or initrd changed.
+    allowReboot = true;
+    rebootWindow = {
+      lower = "03:00";
+      upper = "05:00";
+    };
   };
 
   nix.settings.trusted-users = [username];

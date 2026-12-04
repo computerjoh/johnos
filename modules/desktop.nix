@@ -1,9 +1,11 @@
 {username, ...}: {
   services = {
-    xserver.enable = true;
     desktopManager.plasma6.enable = true;
     displayManager = {
-      sddm.enable = true;
+      sddm = {
+        enable = true;
+        wayland.enable = true;
+      };
       autoLogin = {
         enable = true;
         user = username;
