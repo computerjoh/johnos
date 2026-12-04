@@ -6,7 +6,7 @@
     ./home/starship.nix
     ./home/btop.nix
     ./home/ghostty.nix
-    ./home/vesktop.nix
+    ./home/gh.nix
     ./home/helix.nix
     ./home/vscode.nix
     ./home/mangohud.nix

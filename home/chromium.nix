@@ -6,7 +6,7 @@
     ];
   };
 
-  # Signal, Vesktop and Claude rewrite this file; let home-manager win.
+  # Signal and Claude rewrite this file; let home-manager win.
   xdg.configFile."mimeapps.list".force = true;
 
   xdg.mimeApps = {

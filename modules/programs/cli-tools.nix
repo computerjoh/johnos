@@ -18,7 +18,6 @@
     dnsutils
     openssl
     wget
-    gh
     actionlint
     imagemagick
     exiftool
