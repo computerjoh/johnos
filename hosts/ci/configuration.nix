@@ -1,24 +1,16 @@
 {
   pkgs,
   username,
-  hostname,
   ...
 }: {
-  imports = [
-    ../../modules/boot.nix
-    ../../modules/localization.nix
-    ../../modules/services/ci-runners.nix
-    ../../modules/services/fstrim.nix
-  ];
-
-  networking.hostName = hostname;
+  imports = [../../modules/services/ci-runners.nix];
 
   # Reachable as <hostname>.local for nixos-rebuild --target-host.
   services.avahi = {
     enable = true;
-    publish = {
-      enable = true;
-      addresses = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
     };
   };
 
@@ -53,13 +45,8 @@
     memoryPercent = 25;
   };
 
-  # Deploys only what's pushed to GitHub; ci2 inherits this via its import.
   system.autoUpgrade = {
-    enable = true;
-    flake = "github:computerjoh/johnos#${hostname}";
     dates = "03:00";
-    randomizedDelaySec = "30min";
-    persistent = true;
     # Picks up new kernels; reboots only when the kernel or initrd changed.
     allowReboot = true;
     rebootWindow = {
@@ -70,7 +57,6 @@
 
   nix.settings.trusted-users = [username];
   nix.gc = {
-    automatic = true;
     dates = "weekly";
     options = "--delete-older-than 14d";
   };

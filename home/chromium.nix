@@ -11,9 +11,6 @@
 
   xdg.mimeApps = {
     enable = true;
-    associations.added = {
-      "x-scheme-handler/claude-cli" = ["claude-code-url-handler.desktop"];
-    };
     defaultApplications = {
       "text/html" = ["chromium.desktop"];
       "x-scheme-handler/http" = ["chromium.desktop"];

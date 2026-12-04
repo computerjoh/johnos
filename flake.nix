@@ -57,7 +57,11 @@
             ./hosts/${hostname}/configuration.nix
             ./hosts/${hostname}/hardware-configuration.nix
             ./modules/nix.nix
+            ./modules/boot.nix
+            ./modules/localization.nix
+            ./modules/services/fstrim.nix
             {
+              networking.hostName = hostname;
               nixpkgs.overlays = [
                 nur.overlays.default
                 claude-code.overlays.default

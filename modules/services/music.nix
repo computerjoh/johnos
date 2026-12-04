@@ -1,13 +1,9 @@
 {
   services.navidrome = {
     enable = true;
-    user = "navidrome";
-    group = "navidrome";
     settings = {
       Address = "0.0.0.0";
-      Port = 4533;
       MusicFolder = "/srv/music";
-      DataFolder = "/var/lib/navidrome";
       EnableInsightsCollector = false;
     };
   };

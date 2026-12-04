@@ -14,5 +14,4 @@
     ./home/spotify.nix
   ];
   home.stateVersion = "24.11";
-  home.shell.enableFishIntegration = true;
 }

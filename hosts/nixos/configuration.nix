@@ -1,12 +1,6 @@
-{
-  pkgs,
-  hostname,
-  ...
-}: {
+{pkgs, ...}: {
   imports = [
-    ../../modules/boot.nix
     ../../modules/networking.nix
-    ../../modules/localization.nix
     ../../modules/users.nix
     ../../modules/desktop.nix
     ../../modules/programs/steam.nix
@@ -16,7 +10,6 @@
     ../../modules/programs/cli-tools.nix
     ../../modules/services/pipewire.nix
     ../../modules/services/podman.nix
-    ../../modules/services/fstrim.nix
     ../../modules/services/music.nix
     ../../modules/services/remote-desktop.nix
     ../../modules/hardware/mouse.nix
@@ -45,14 +38,10 @@
     proton-authenticator
   ];
 
-  # Deploys only what's pushed to GitHub, with the newest claude-code.
+  # Pulls the newest claude-code on every upgrade.
   system.autoUpgrade = {
-    enable = true;
-    flake = "github:computerjoh/johnos#${hostname}";
     flags = ["--override-input" "claude-code" "github:sadjow/claude-code-nix"];
     dates = "04:00";
-    randomizedDelaySec = "30min";
-    persistent = true;
   };
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -68,23 +57,19 @@
   systemd.tmpfiles.rules = ["e /tmp/nix-shell.* - - - mM:7d"];
 
   nix.gc = {
-    automatic = true;
     dates = "daily";
     options = "--delete-older-than 30d";
   };
 
   nixpkgs.config.allowUnfree = true;
 
-  programs = {
-    gamescope.enable = true;
-    nix-ld = {
-      enable = true;
-      libraries = with pkgs; [
-        stdenv.cc.cc.lib
-        zlib
-        openssl
-      ];
-    };
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      stdenv.cc.cc.lib
+      zlib
+      openssl
+    ];
   };
 
   system.stateVersion = "24.11";
