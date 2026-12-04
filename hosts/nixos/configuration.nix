@@ -10,7 +10,6 @@
     ../../modules/programs/cli-tools.nix
     ../../modules/services/pipewire.nix
     ../../modules/services/podman.nix
-    ../../modules/services/music.nix
     ../../modules/services/remote-desktop.nix
     ../../modules/hardware/mouse.nix
     ../../modules/hardware/keyboard.nix
