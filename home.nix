@@ -13,6 +13,8 @@
     ./home/mangohud.nix
     ./home/chromium.nix
     ./home/spotify.nix
+    ./home/direnv.nix
+    ./home/flake-update.nix
   ];
   home.stateVersion = "24.11";
 }

@@ -9,11 +9,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nur = {
-      url = "github:nix-community/NUR";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Tracks Claude Code releases faster than nixpkgs.
     claude-code = {
       url = "github:sadjow/claude-code-nix";
@@ -36,7 +31,6 @@
     self,
     nixpkgs,
     home-manager,
-    nur,
     claude-code,
     plasma-manager,
     ...
@@ -63,7 +57,6 @@
             {
               networking.hostName = hostname;
               nixpkgs.overlays = [
-                nur.overlays.default
                 claude-code.overlays.default
                 self.overlays.default
               ];

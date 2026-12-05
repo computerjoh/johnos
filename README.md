@@ -39,7 +39,15 @@ The dev shell points git at `.githooks/`, whose pre-commit hook runs `nix flake 
 
 `nixos` upgrades itself nightly from `main` on GitHub (with the newest claude-code), so
 unpushed changes get rolled back at 04:00. The CI boxes do the same at 03:00 (no
-reboot). To deploy one right away:
+reboot). At 01:30 a user timer on `nixos` bumps `flake.lock` in its own clone, builds all
+three hosts, and pushes the new lock to `main` only if they all build, so pull before
+pushing in the morning. Run it now with `systemctl --user start johnos-update`; logs are in
+`journalctl --user -u johnos-update`, and a failure raises a desktop notification.
+
+Projects with an `.envrc` (`use flake`) get their dev shell from nix-direnv, cached and
+GC-rooted; run `direnv allow` once per repo.
+
+To deploy a CI box right away:
 
 ```sh
 nixos-rebuild switch --flake .#ci --target-host john@ci.local --sudo
