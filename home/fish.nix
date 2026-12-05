@@ -1,7 +1,11 @@
 {
   programs.fish = {
     enable = true;
-    shellAliases.cs = "claude-swap";
+    shellAliases = {
+      cs = "claude-swap";
+      # One-shot boot back into NixOS; a plain reboot lands in Windows.
+      reboot-ci2 = "ssh ci2.local 'sudo bootctl set-oneshot @current && sudo systemctl reboot'";
+    };
     functions.claude-update = ''
       nix flake update claude-code --flake ~/johnos
       and sudo nixos-rebuild switch --flake ~/johnos#nixos
