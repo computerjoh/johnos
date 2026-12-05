@@ -1,6 +1,7 @@
 {
   programs.fish = {
     enable = true;
+    shellAliases.cs = "claude-swap";
     functions.claude-update = ''
       nix flake update claude-code --flake ~/johnos
       and sudo nixos-rebuild switch --flake ~/johnos#nixos
