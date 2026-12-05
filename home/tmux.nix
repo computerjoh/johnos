@@ -1,0 +1,17 @@
+{
+  programs.tmux = {
+    enable = true;
+    # Claude Code interrupts on Esc; tmux's default holds it back 500ms.
+    escapeTime = 0;
+    mouse = true;
+    terminal = "tmux-256color";
+    historyLimit = 50000;
+    extraConfig = ''
+      # Size to whichever client (desk or phone) was used last, not the smallest.
+      set -g window-size latest
+      set -g set-clipboard on
+      set -s extended-keys on
+      set -as terminal-features 'xterm-ghostty:RGB:extkeys:clipboard'
+    '';
+  };
+}

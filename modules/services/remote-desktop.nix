@@ -5,6 +5,8 @@
   services.tailscale = {
     enable = true;
     openFirewall = true;
+    # Tailscale SSH: tailnet devices log in with their Tailscale identity, no keys.
+    extraSetFlags = ["--ssh"];
   };
 
   # Pair Moonlight at https://localhost:47990.
