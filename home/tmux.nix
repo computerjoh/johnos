@@ -10,6 +10,7 @@
     extraConfig = ''
       # Size to whichever client (desk or phone) was used last, not the smallest.
       set -g window-size latest
+      set -g status off
       set -g set-clipboard on
       set -s extended-keys on
       set -as terminal-features 'xterm-ghostty:RGB:extkeys:clipboard'
