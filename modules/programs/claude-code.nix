@@ -25,7 +25,11 @@ in {
 
   # Lists merge with the user file; scalars set here override it.
   environment.etc."claude-code/managed-settings.d/10-johnos.json".text = builtins.toJSON {
-    env.CLAUDE_CODE_SUBAGENT_MODEL = "sonnet";
+    env = {
+      CLAUDE_CODE_SUBAGENT_MODEL = "sonnet";
+      # Overrides claudeInChromeDefaultEnabled, which only lives in ~/.claude.json.
+      CLAUDE_CODE_ENABLE_CFC = "1";
+    };
     hooks = {
       PostToolUse = bashHook;
       PostToolUseFailure = bashHook;
@@ -34,12 +38,56 @@ in {
       source = "github";
       repo = "ChromeDevTools/chrome-devtools-mcp";
     };
-    # Only `true` here: a managed `false` blocks the plugin everywhere.
+    # Managed `true` can't be turned off locally; managed `false` blocks install everywhere.
     enabledPlugins = {
       "stripe@claude-plugins-official" = true;
       "neon@claude-plugins-official" = true;
       "vercel@claude-plugins-official" = true;
       "chrome-devtools-mcp@chrome-devtools-plugins" = true;
+      "frontend-design@claude-plugins-official" = false;
+      "superpowers@claude-plugins-official" = false;
+      "pr-review-toolkit@claude-plugins-official" = false;
+      "expo@claude-plugins-official" = false;
+    };
+    # Shift+Tab and --permission-mode still change it per session.
+    permissions.defaultMode = "auto";
+    skillOverrides = builtins.listToAttrs (map (name: {
+        inherit name;
+        value = "off";
+      }) [
+        "codebase-memory"
+        "code-review"
+        "tdd"
+        "ask-matt"
+        "grill-me"
+        "grill-with-docs"
+        "handoff"
+        "implement"
+        "setup-matt-pocock-skills"
+        "teach"
+        "to-spec"
+        "to-tickets"
+        "triage"
+        "wayfinder"
+        "writing-great-skills"
+        "domain-modeling"
+        "find-skills"
+      ]);
+    tui = "fullscreen";
+    theme = "dark";
+    feedbackDrafts = "notify";
+    agentPushNotifEnabled = true;
+    switchModelsOnFlag = true;
+    # Only http/sse servers are allowed here; stdio ones must stay in ~/.claude.json.
+    managedMcpServers = {
+      twilio-docs = {
+        type = "http";
+        url = "https://mcp.twilio.com/docs";
+      };
+      mobbin = {
+        type = "http";
+        url = "https://api.mobbin.com/mcp";
+      };
     };
   };
 }
