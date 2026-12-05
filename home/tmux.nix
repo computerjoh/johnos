@@ -11,6 +11,9 @@
       # Size to whichever client (desk or phone) was used last, not the smallest.
       set -g window-size latest
       set -g status off
+      # Pass the pane's title (set by fish or Claude Code) through to Ghostty's tab.
+      set -g set-titles on
+      set -g set-titles-string '#T'
       set -g set-clipboard on
       set -s extended-keys on
       set -as terminal-features 'xterm-ghostty:RGB:extkeys:clipboard'
