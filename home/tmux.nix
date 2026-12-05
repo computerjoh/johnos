@@ -4,6 +4,7 @@
     # Claude Code interrupts on Esc; tmux's default holds it back 500ms.
     escapeTime = 0;
     mouse = true;
+    focusEvents = true;
     terminal = "tmux-256color";
     historyLimit = 50000;
     extraConfig = ''
