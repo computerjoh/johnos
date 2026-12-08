@@ -1,10 +1,12 @@
 {
+  # Wraps nix develop/nix-shell so they drop into fish instead of bash.
+  programs.nix-your-shell.enable = true;
+
   programs.fish = {
     enable = true;
     shellAliases = {
       cs = "claude-swap";
-      # One-shot boot back into NixOS; a plain reboot lands in Windows.
-      reboot-ci2 = "ssh ci2.local 'sudo bootctl set-oneshot @current && sudo systemctl reboot'";
+      aria-reboot = "ssh ci2.local sudo to-windows";
     };
     functions.claude-update = ''
       nix flake update claude-code --flake ~/johnos
