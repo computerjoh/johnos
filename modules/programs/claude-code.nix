@@ -20,6 +20,29 @@
       ];
     }
   ];
+  # Compaction as a handoff: shape the summary, save it, then add current git
+  # and GitHub state after it (hooks reference: PreCompact, PostCompact,
+  # SessionStart "compact").
+  compactHook = name: file:
+    pkgs.writeShellApplication {
+      inherit name;
+      runtimeInputs = with pkgs; [jq git gh coreutils findutils gnused];
+      text = builtins.readFile file;
+    };
+  compactInstructions = compactHook "claude-compact-handoff-instructions" ./compact-handoff-instructions.sh;
+  compactSave = compactHook "claude-compact-handoff-save" ./compact-handoff-save.sh;
+  compactState = compactHook "claude-compact-handoff-state" ./compact-handoff-state.sh;
+  commandHook = pkg: timeout: [
+    {
+      hooks = [
+        {
+          type = "command";
+          command = "${pkg}/bin/${pkg.name}";
+          inherit timeout;
+        }
+      ];
+    }
+  ];
 in {
   environment.systemPackages = [pkgs.claude-code missing-command-hint];
 
@@ -33,6 +56,9 @@ in {
     hooks = {
       PostToolUse = bashHook;
       PostToolUseFailure = bashHook;
+      PreCompact = commandHook compactInstructions 10;
+      PostCompact = commandHook compactSave 10;
+      SessionStart = map (h: h // {matcher = "compact";}) (commandHook compactState 20);
     };
     extraKnownMarketplaces.chrome-devtools-plugins.source = {
       source = "github";
