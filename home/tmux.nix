@@ -10,6 +10,9 @@
     extraConfig = ''
       # Size to whichever client (desk or phone) was used last, not the smallest.
       set -g window-size latest
+      # Closing a Ghostty tab ends its session, as before tmux; detached
+      # sessions otherwise kept Claude Code running for days.
+      set -g destroy-unattached on
       set -g status off
       # Pass the pane's title (set by fish or Claude Code) through to Ghostty's tab.
       set -g set-titles on
