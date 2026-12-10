@@ -3,7 +3,10 @@
   username,
   ...
 }: {
-  imports = [../../modules/services/ci-runners.nix];
+  imports = [
+    ../../modules/services/ci-runners.nix
+    ../../modules/services/campbuild-dispatch.nix
+  ];
 
   # Reachable as <hostname>.local for nixos-rebuild --target-host.
   services.avahi = {
