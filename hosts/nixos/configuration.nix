@@ -34,6 +34,7 @@
     shellcheck
     ast-grep
     proton-authenticator
+    codex
   ];
 
   # Pulls the newest claude-code on every upgrade.
