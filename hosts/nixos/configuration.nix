@@ -7,6 +7,7 @@
     ../../modules/programs/gamemode.nix
     ../../modules/programs/claude-desktop.nix
     ../../modules/programs/claude-code.nix
+    ../../modules/programs/codex.nix
     ../../modules/programs/cli-tools.nix
     ../../modules/services/pipewire.nix
     ../../modules/services/podman.nix
@@ -34,7 +35,6 @@
     shellcheck
     ast-grep
     proton-authenticator
-    codex
   ];
 
   # Pulls the newest claude-code on every upgrade.
