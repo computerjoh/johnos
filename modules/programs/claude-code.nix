@@ -80,7 +80,6 @@ in {
         inherit name;
         value = "off";
       }) [
-        "codebase-memory"
         "code-review"
         "tdd"
         "ask-matt"
@@ -100,6 +99,8 @@ in {
       ]);
     tui = "fullscreen";
     theme = "dark";
+    # Locked here: /config cannot turn it off.
+    remoteControlAtStartup = true;
     feedbackDrafts = "notify";
     agentPushNotifEnabled = true;
     switchModelsOnFlag = true;
