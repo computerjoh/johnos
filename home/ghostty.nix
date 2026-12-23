@@ -10,6 +10,8 @@
         "performable:ctrl+c=copy_to_clipboard"
         "ctrl+v=paste_from_clipboard"
         "ctrl+t=new_tab"
+        # tmux prefix (ctrl+b) then s: the session picker in tmux.nix
+        "ctrl+shift+s=text:\\x02s"
       ];
     };
   };
