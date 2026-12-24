@@ -65,8 +65,8 @@ in {
       repo = "ChromeDevTools/chrome-devtools-mcp";
     };
     # Managed `true` can't be turned off locally; managed `false` blocks install everywhere.
-    # Stripe, Neon and Vercel are on in ~/.claude/settings.json instead, so a
-    # project can turn them off (campbuild does: they cost context every turn).
+    # Stripe and Neon are off in ~/.claude/settings.json instead, so a project
+    # can turn them on (they cost context every turn).
     enabledPlugins = {
       "chrome-devtools-mcp@chrome-devtools-plugins" = true;
       "frontend-design@claude-plugins-official" = false;
@@ -124,6 +124,8 @@ in {
         "writing-great-skills"
         "domain-modeling"
         "find-skills"
+        "grilling"
+        "migrate-radix-to-base"
       ]);
     tui = "fullscreen";
     theme = "dark";
