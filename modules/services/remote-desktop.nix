@@ -9,6 +9,12 @@
     extraSetFlags = ["--ssh"];
   };
 
+  # Echoes typing locally, which hides Wi-Fi jitter when connecting from the Mac.
+  programs.mosh = {
+    enable = true;
+    openFirewall = false; # opened on the tailnet only, below
+  };
+
   # Pair Moonlight at https://localhost:47990.
   services.sunshine = {
     enable = true;
@@ -22,13 +28,17 @@
     MANGOHUD = "0";
   };
 
-  # RDP and Sunshine only over the tailnet; the web UI (47990) stays local.
+  # RDP, Sunshine and mosh only over the tailnet; the web UI (47990) stays local.
   networking.firewall.interfaces.tailscale0 = {
     allowedTCPPorts = [3389 47984 47989 48010];
     allowedUDPPortRanges = [
       {
         from = 47998;
         to = 48010;
+      }
+      {
+        from = 60000;
+        to = 61000;
       }
     ];
   };
